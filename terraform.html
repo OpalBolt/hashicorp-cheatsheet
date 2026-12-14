@@ -1314,7 +1314,7 @@ resource "aws_instance" "example" {
                 <p>
                   The block takes one label: the output's name. Unlike a
                   provider's block, the body has a fixed, short list of
-                  arguments. This table is the whole list.
+                  arguments. This table is the whole list of value arguments.
                 </p>
                 <div class="table-wrap">
                   <table>
@@ -1407,6 +1407,10 @@ resource "aws_instance" "example" {
   description = "Public IP address of the example instance."
 }
 
+variable "db_password" {
+  sensitive = true
+}
+
 output "db_password" {
   value     = var.db_password
   sensitive = true
@@ -1426,11 +1430,12 @@ output "db_password" {
                     state.</strong
                   >
                   The <code>db_password</code> output prints as
-                  <code>(sensitive value)</code> instead of the password. The
+                  <code>&lt;sensitive&gt;</code> instead of the password. The
                   value still lands in state in the clear, so protect the state
                   file. Sensitivity also propagates through expressions that
-                  consume a sensitive value. A value built from one stays masked
-                  in CLI output too.
+                  consume a sensitive value, so an output built from one must
+                  also set <code>sensitive = true</code>. Terraform errors if it
+                  does not, rather than silently masking it.
                 </div>
                 <div class="callout">
                   <strong>Meta-arguments get their own page later.</strong> An
@@ -1539,7 +1544,7 @@ output "db_password" {
   source = "./modules/vpc"
 
   # Arguments for the child's input variables:
-  cidr   = "10.0.0.0/16"
+  cidr = "10.0.0.0/16"
 }</code></pre>
                 <p>
                   The <code>source</code> here is a local path, relative to the

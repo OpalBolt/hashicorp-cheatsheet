@@ -23,7 +23,7 @@ A name defined in a `locals` block for an expression derived inside one module, 
 _Avoid_: Temporary variable, computed variable
 
 **Output**:
-An `output` block: a value a module exposes to its caller. A parent reads a child module's output as `module.<label>.<name>`. In the root module, Terraform prints outputs after apply. `terraform output`, HCP Terraform, and remote-state readers use them.
+An `output` block: a value a module exposes to its caller. A parent reads a child module's output as `module.<label>.<output>`. In the root module, Terraform prints outputs after apply. `terraform output`, HCP Terraform, and remote-state readers use them.
 _Avoid_: Return value, export
 
 **Resource**:
