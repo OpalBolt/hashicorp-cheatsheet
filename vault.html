@@ -196,6 +196,14 @@
             <code>vault write</code> and <code>vault kv get</code> all call the
             same HTTP API. Only the path changes.
           </p>
+          <div class="callout">
+            This page documents current stable Vault (2.2). Behavior differs on
+            older versions — check the
+            <a href="https://developer.hashicorp.com/vault/docs" rel="noopener"
+              >Vault documentation</a
+            >
+            for yours.
+          </div>
         </header>
 
         <main id="main" tabindex="-1">
@@ -52191,16 +52199,15 @@ NoNewPrivileges=yes</code></pre>
               <section class="block">
                 <h2>Raft and Autopilot</h2>
                 <p>
-                  If you run Vault 1.11 or later with Integrated Storage, let
-                  Autopilot perform the upgrade. The docs call this easier and
-                  less prone to human error than the manual HA procedure above.
-                  The manual procedure still applies to external storage
-                  backends such as Consul.
+                  With Integrated Storage, let Autopilot perform the upgrade.
+                  The docs call this easier and less prone to human error than
+                  the manual HA procedure above. The manual procedure still
+                  applies to external storage backends such as Consul.
                 </p>
                 <p>
-                  Autopilot itself is open source since Vault 1.7 and on by
-                  default. It handles server stabilization, dead-server cleanup
-                  and the state API. Dead-server cleanup is off by default.
+                  Autopilot itself is open source and on by default. It handles
+                  server stabilization, dead-server cleanup and the state API.
+                  Dead-server cleanup is off by default.
                 </p>
                 <pre><code>vault operator raft autopilot get-config</code></pre>
                 <p>
@@ -52209,13 +52216,12 @@ NoNewPrivileges=yes</code></pre>
                 </p>
                 <div class="callout ent">
                   <strong>Enterprise/HCP:</strong> automated upgrades are
-                  Enterprise, since Vault 1.11. Add new-version nodes to the
-                  cluster. Once they equal or outnumber the old-version nodes,
-                  Autopilot promotes the new nodes to voters, demotes the old
-                  ones, and transfers leadership. You then remove the old nodes.
-                  The target version comes from the
-                  <code>autopilot_upgrade_version</code> storage config key, or
-                  from built-in version detection.
+                  Enterprise. Add new-version nodes to the cluster. Once they
+                  equal or outnumber the old-version nodes, Autopilot promotes
+                  the new nodes to voters, demotes the old ones, and transfers
+                  leadership. You then remove the old nodes. The target version
+                  comes from the <code>autopilot_upgrade_version</code> storage
+                  config key, or from built-in version detection.
                 </div>
               </section>
 
@@ -52921,9 +52927,9 @@ max_lease_ttl     = "768h"</code></pre>
                   requests get HTTP 429.
                 </p>
                 <p>
-                  Since Vault 1.16, new Enterprise installs ship with a default
-                  global quota of <code>max_leases = 300000</code>. Treat that
-                  as a floor to tune, not a law.
+                  New Enterprise installs ship with a default global quota of
+                  <code>max_leases = 300000</code>. Treat that as a floor to
+                  tune, not a law.
                 </p>
               </section>
 
@@ -53454,13 +53460,13 @@ vault operator generate-root -decode=&lt;encoded&gt; -otp=&lt;otp&gt;</code></pr
                 <h2>What lockout does</h2>
                 <div class="callout oss">
                   <strong>Open source:</strong> everything on this page works in
-                  open source Vault, from version 1.13.
+                  open source Vault.
                 </div>
                 <p>
                   After repeated failed logins, Vault stops validating that
                   user's credentials for a while and returns permission denied
                   immediately. This defeats automated and targeted password
-                  guessing. The feature is enabled by default since Vault 1.13.
+                  guessing. The feature is enabled by default.
                 </p>
                 <p>
                   Lockout is supported only by the userpass, ldap and approle
@@ -53530,8 +53536,8 @@ vault operator generate-root -decode=&lt;encoded&gt; -otp=&lt;otp&gt;</code></pr
                     /sys/locked-users/:mount_accessor/unlock/:alias-identifier</code
                   >
                   unlocks one user. The unlock call is idempotent: it succeeds
-                  even if the user is not currently locked. Both endpoints exist
-                  since Vault 1.13.
+                  even if the user is not currently locked. Both endpoints
+                  exist.
                 </p>
                 <p>
                   The <code>vault.core.locked_users</code> metric counts locked
@@ -54250,8 +54256,8 @@ vault unwrap &lt;wrapping_token&gt;</code></pre>
                   built into open source Vault, with dynamic roles and static
                   roles both available in the Community edition. The editions
                   table lists dynamic secrets engines as a Community feature,
-                  and the docs state that as of Vault 1.6 all databases support
-                  dynamic and static roles. Static role rotation by
+                  and the docs state that all databases support dynamic and
+                  static roles. Static role rotation by
                   <code>rotation_period</code> or
                   <code>rotation_schedule</code> is also open source. A few
                   extras need Enterprise: the rootless connection workflow,
@@ -54491,17 +54497,16 @@ vault lease revoke -prefix database/creds/read-only</code></pre>
                   Community edition — HashiCorp's editions table lists "Dynamic
                   secrets engines" as a Community feature, and the PKI docs put
                   no Enterprise badge on the mount itself. What does need
-                  Enterprise: managed keys (a KMS or HSM holds the CA key, since
-                  1.10), the EST, CMPv2 and SCEP issuance protocols, the
-                  external policy service (CIEPS), the separate PKI External CA
-                  engine, the wrapped CA key export and import used to migrate
-                  an existing CA (a root generated with
-                  <code>type=exported</code> still hands you the key), and the
-                  unified CRL across performance replicas. ACME is the one
-                  people guess wrong about: it is in open source Vault since
-                  1.14. A <code>vault server -dev</code> runs the whole
-                  walkthrough below, and PKI needs no external infrastructure to
-                  do it.
+                  Enterprise: managed keys (a KMS or HSM holds the CA key), the
+                  EST, CMPv2 and SCEP issuance protocols, the external policy
+                  service (CIEPS), the separate PKI External CA engine, the
+                  wrapped CA key export and import used to migrate an existing
+                  CA (a root generated with <code>type=exported</code> still
+                  hands you the key), and the unified CRL across performance
+                  replicas. ACME is the one people guess wrong about: it is in
+                  open source Vault. A <code>vault server -dev</code> runs the
+                  whole walkthrough below, and PKI needs no external
+                  infrastructure to do it.
                 </div>
                 <p class="muted">
                   Also known as: Vault as a certificate authority (CA).
@@ -54631,8 +54636,8 @@ curl -s "$VAULT_ADDR/v1/pki/crl/pem" | openssl crl -noout -text</code></pre>
                   but only for certificates issued with
                   <code>generate_lease=true</code>. If you set
                   <code>no_store=true</code> on the role, the certificate is not
-                  written to Vault at all, so you cannot enumerate it — since
-                  1.12 you can still revoke it by passing the PEM in
+                  written to Vault at all, so you cannot enumerate it — you can
+                  still revoke it by passing the PEM in
                   <code>certificate=@cert.pem</code>.
                 </p>
                 <p>
@@ -54669,10 +54674,10 @@ vault write pki_int/intermediate/set-signed certificate=@int.pem</code></pre>
                   in the chain, not the trust anchor.
                 </p>
                 <p>
-                  Since 1.11 a single mount can hold several issuers, so
-                  rotating the root stops being a flag day. Add a new root next
-                  to the old one, ship the new certificate to clients, switch
-                  issuance, then retire the old issuer.
+                  A single mount can hold several issuers, so rotating the root
+                  stops being a flag day. Add a new root next to the old one,
+                  ship the new certificate to clients, switch issuance, then
+                  retire the old issuer.
                 </p>
                 <pre><code>vault write pki/root/rotate/internal common_name=example.com issuer_name=root-2024
 vault list pki/issuers/
@@ -55374,11 +55379,9 @@ vault write transit/restore backup=@legacy.backup</code></pre>
                   In open source you generate the keypair with
                   <code>generate_signing_key=true</code> or upload your own. A
                   <code>vault server -dev</code> runs every Vault-side command
-                  below; only the host-side steps need a real SSH server. There
-                  used to be a third mode, dynamic keys: the SSH docs say that
-                  functionality was removed in Vault 1.13, they now list these
-                  two modes, and <code>key_type</code> accepts only
-                  <code>ca</code> or <code>otp</code>.
+                  below; only the host-side steps need a real SSH server. The
+                  SSH docs list two modes, and <code>key_type</code> accepts
+                  only <code>ca</code> or <code>otp</code>.
                 </div>
                 <p class="muted">
                   Also known as: the SSH certificate authority, signed SSH keys,
@@ -57257,14 +57260,13 @@ vault delete keymgmt/key/example-key</code></pre>
                 <div class="callout oss">
                   <strong>Open source:</strong> the Kubernetes secrets engine is
                   built into open source Vault, in the Community edition.
-                  HashiCorp added it in Vault 1.11, and neither its docs page
-                  nor its API page carries an Enterprise badge on the content
-                  itself. Nothing on this page needs a license. A
-                  <code>vault server -dev</code> is not in a cluster, though:
-                  <code>vault write -f kubernetes/config</code> fails with
-                  "kubernetes_host was unset and could not be determined from
-                  environment variables", because the host normally comes from
-                  the pod's own <code>KUBERNETES_SERVICE_HOST</code>. Pass
+                  Neither its docs page nor its API page carries an Enterprise
+                  badge on the content itself. Nothing on this page needs a
+                  license. A <code>vault server -dev</code> is not in a cluster,
+                  though: <code>vault write -f kubernetes/config</code> fails
+                  with "kubernetes_host was unset and could not be determined
+                  from environment variables", because the host normally comes
+                  from the pod's own <code>KUBERNETES_SERVICE_HOST</code>. Pass
                   <code>kubernetes_host</code> and the config write goes
                   through, and roles can be written too; only
                   <code>kubernetes/creds/&lt;role&gt;</code> needs a live API

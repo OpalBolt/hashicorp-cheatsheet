@@ -79,6 +79,24 @@
                 order: the <code>terraform</code> block sets the rules for the
                 whole module, then each later block type adds one job.
               </p>
+              <p>
+                The Terraform CLI and its configuration language are open
+                source. HCP Terraform is HashiCorp's managed service — a control
+                plane with workspaces, runs, and policy — and Terraform
+                Enterprise is its self-hosted counterpart. A configuration
+                connects to HCP Terraform through its
+                <code>cloud</code> block.
+              </p>
+              <div class="callout">
+                This page documents current stable Terraform (1.17). Behavior
+                differs on older versions — check the
+                <a
+                  href="https://developer.hashicorp.com/terraform"
+                  rel="noopener"
+                  >Terraform documentation</a
+                >
+                for yours.
+              </div>
             </header>
 
             <div class="subtabs" role="tablist" aria-label="Block pages">
@@ -211,6 +229,16 @@
                     never use it.
                   </li>
                 </ul>
+                <div class="callout ent">
+                  <strong>HCP Terraform / Terraform Enterprise:</strong> the
+                  <code>cloud</code> block connects this configuration to an HCP
+                  Terraform workspace, which stores state and runs Terraform for
+                  you. Terraform Enterprise is the self-hosted counterpart. It
+                  is the managed alternative to a <code>backend</code>, not a
+                  generic remote backend. Either replaces <code>backend</code> —
+                  the two are mutually exclusive, and naming both is a
+                  configuration error.
+                </div>
               </section>
 
               <section class="block">
@@ -249,8 +277,8 @@
                   In <code>required_providers</code>, the name on the left is
                   the local name: it is the prefix of the provider's resource
                   types (<code>aws_instance</code>) and of its
-                  <code>provider</code> blocks. The <code>source</code> is the
-                  provider's address,
+                  <code>provider</code> blocks. The <code>source</code> names
+                  the exact provider to install: it is the provider's address,
                   <code>&lt;namespace&gt;/&lt;name&gt;</code>, on the registry —
                   <code>hashicorp/aws</code> means the AWS provider published by
                   HashiCorp. The <code>~&gt;</code> operator is pessimistic:
@@ -317,39 +345,10 @@
                   downloads the two providers at versions matching the
                   constraints, and initialises the S3 backend. A later edit to
                   the versions or the backend only takes effect after you run
-                  <code>terraform init</code>
-                  again.
-                </p>
-                <div class="callout ent">
-                  <strong>Since Terraform 0.13:</strong>
-                  <code>required_providers</code> source addresses name the
-                  exact provider to install, such as <code>hashicorp/aws</code>.
-                  Before 0.13, Terraform guessed the provider from the local
-                  name alone.
-                </div>
-                <div class="callout ent">
-                  <strong>Since Terraform 1.1:</strong> the
-                  <code>cloud</code> block links this directory to an HCP
-                  Terraform workspace, which stores state and runs Terraform for
-                  you. It is the managed alternative to a <code>backend</code>,
-                  not a generic remote backend.
-                </div>
-                <div class="callout">
-                  <strong
-                    ><code>backend</code> and <code>cloud</code> are mutually
-                    exclusive.</strong
-                  >
-                  A module picks one state location. Naming both is a
-                  configuration error.
-                </div>
-                <div class="callout">
-                  <strong
-                    >Changing the backend means re-running
-                    <code>terraform init</code>.</strong
-                  >
-                  Init applies the new backend settings and offers to copy the
+                  <code>terraform init</code> again. When the backend changes,
+                  init applies the new backend settings and offers to copy the
                   existing state there.
-                </div>
+                </p>
                 <p class="muted">
                   Sources:
                   <a
@@ -456,8 +455,12 @@ provider "aws" {
                   Both blocks configure the provider declared as
                   <code>aws</code> in <code>required_providers</code>. The first
                   is the default configuration. The second is a named,
-                  additional configuration — how Terraform refers to it is
-                  covered by a callout in the worked example.
+                  additional configuration. An <code>alias</code> selects
+                  nothing by itself: a resource uses the default configuration
+                  unless it sets the <code>provider</code> meta-argument — for
+                  example <code>provider = aws.west</code>. Meta-arguments get
+                  their own page later. Two configurations of one provider is a
+                  normal, supported setup.
                 </p>
               </section>
 
@@ -484,9 +487,11 @@ provider "aws" {
                     or a shared config file instead.
                   </li>
                   <li>
-                    <strong>Not for versions.</strong> Pinning a provider
-                    version belongs in <code>required_providers</code> inside
-                    the <code>terraform</code> block, not here.
+                    <strong>Not for versions.</strong> The
+                    <code>version</code> argument inside a
+                    <code>provider</code> block is deprecated. Pin the provider
+                    version in <code>required_providers</code>, next to its
+                    <code>source</code>, instead.
                   </li>
                 </ul>
               </section>
@@ -510,33 +515,9 @@ provider "aws" {
 }</code></pre>
                 <p>
                   Resources managed by AWS use the default configuration —
-                  <code>us-east-1</code> — unless they name the other one.
-                  Naming it is done with the <code>provider</code>
-                  meta-argument on the resource, covered in the callout below.
+                  <code>us-east-1</code> — unless they name the other one with
+                  the <code>provider</code> meta-argument on the resource.
                 </p>
-                <div class="callout ent">
-                  <strong>Deprecated:</strong> the <code>version</code> argument
-                  inside a <code>provider</code> block is deprecated since
-                  Terraform 0.13. Pin the provider version in
-                  <code>required_providers</code>, next to its
-                  <code>source</code>, instead.
-                </div>
-                <div class="callout">
-                  <strong
-                    >An <code>alias</code> selects nothing by itself.</strong
-                  >
-                  A resource uses the default configuration unless it sets the
-                  <code>provider</code> meta-argument — for example
-                  <code>provider = aws.west</code>. Meta-arguments get their own
-                  page later; the point here is that two configurations of one
-                  provider is a normal, supported setup.
-                </div>
-                <div class="callout">
-                  <strong>An empty block may be omitted.</strong> If a provider
-                  works from environment variables or a shared config file,
-                  writing <code>provider "aws" {}</code> adds nothing. Terraform
-                  assumes a default empty configuration.
-                </div>
                 <p class="muted">
                   Sources:
                   <a
@@ -620,15 +601,32 @@ provider "aws" {
                         <td><code>sensitive</code></td>
                         <td>
                           Redacts the value in CLI output. It does not keep the
-                          value out of state — see the callouts below.
+                          value out of state: sensitive means
+                          <em>not shown</em>, not <em>not stored</em> — treat
+                          state accordingly, and reach for ephemeral values for
+                          short-lived secrets.
                         </td>
                       </tr>
                       <tr>
                         <td><code>nullable</code></td>
                         <td>
                           Whether an explicit <code>null</code> counts as the
-                          value, or falls back to <code>default</code>. See the
-                          callouts below.
+                          value, or falls back to <code>default</code>. Defaults
+                          to <code>true</code>, so an explicit <code>null</code>
+                          is the value — it does not fall back to
+                          <code>default</code>. Set
+                          <code>nullable = false</code> and a caller-supplied
+                          <code>null</code> takes the
+                          <code>default</code> instead.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>ephemeral</code></td>
+                        <td>
+                          Set it to <code>true</code> for a short-lived value,
+                          such as a token, that Terraform does not persist in
+                          state. Write-only arguments do the same for provider
+                          arguments a resource should accept but not store.
                         </td>
                       </tr>
                       <tr>
@@ -636,7 +634,11 @@ provider "aws" {
                         <td>
                           A nested block with a <code>condition</code> that must
                           hold and an <code>error_message</code> shown when it
-                          does not. One or more may be declared.
+                          does not. One or more may be declared. A
+                          <code>validation</code> condition may only reference
+                          the variable itself — it cannot read other variables,
+                          resources, or <code>locals</code>. It checks the one
+                          value being supplied, on its own terms.
                         </td>
                       </tr>
                     </tbody>
@@ -741,38 +743,6 @@ provider "aws" {
                   <code>var.environment</code> into a <code>locals</code> block
                   or straight into a resource.
                 </p>
-                <div class="callout ent">
-                  <strong>Since Terraform 0.14:</strong>
-                  <code>sensitive = true</code> keeps a value out of CLI output,
-                  but the value is still stored in state. Sensitive means
-                  <em>not shown</em>, not <em>not stored</em> — treat state
-                  accordingly, and reach for ephemeral values (below) for
-                  short-lived secrets.
-                </div>
-                <div class="callout ent">
-                  <strong>Since Terraform 1.1:</strong>
-                  <code>nullable</code> defaults to <code>true</code>, so an
-                  explicit <code>null</code> is the value — it does not fall
-                  back to <code>default</code>. Set
-                  <code>nullable = false</code> and a caller-supplied
-                  <code>null</code> takes the <code>default</code> instead.
-                </div>
-                <div class="callout ent">
-                  <strong>Since Terraform 1.10:</strong> an
-                  <code>ephemeral = true</code> variable holds a short-lived
-                  value, such as a token, that Terraform does not persist in
-                  state. Since 1.11, write-only arguments do the same for
-                  provider arguments a resource should accept but not store.
-                </div>
-                <div class="callout">
-                  <strong
-                    >A <code>validation</code> condition may only reference the
-                    variable itself.</strong
-                  >
-                  It cannot read other variables, resources, or
-                  <code>locals</code> — it checks the one value being supplied,
-                  on its own terms.
-                </div>
                 <p class="muted">
                   Sources:
                   <a
@@ -834,7 +804,11 @@ provider "aws" {
                   <code>local.name_one</code> here, but locals may reference
                   each other in any order — Terraform works out the
                   dependencies. What a local holds is decided by its expression:
-                  a string, a map of tags, a list, a count, any value.
+                  a string, a map of tags, a list, a count, any value. A local's
+                  value is fixed for a run: Terraform evaluates it once per run;
+                  it does not change between plan and apply. A local built from
+                  a resource attribute that is only known after apply is
+                  likewise only known then.
                 </p>
               </section>
 
@@ -854,7 +828,11 @@ provider "aws" {
                   <li>
                     <strong>Not when the expression is used once.</strong> A
                     simple, one-use expression inline at its single call site is
-                    clearer than a name that must be chased down.
+                    clearer than a name that must be chased down. Overusing
+                    locals hides values behind indirection: a reader has to hunt
+                    for a local's definition to learn anything. Name an
+                    expression when it is reused or too complex to read inline —
+                    not by default.
                   </li>
                   <li>
                     <strong>Not as an input or an output.</strong> Callers
@@ -889,20 +867,6 @@ provider "aws" {
                   locals follow: they are recomputed for that run from the new
                   input.
                 </p>
-                <div class="callout">
-                  <strong>A local's value is fixed for a run.</strong> Terraform
-                  evaluates it once per run; it does not change between plan and
-                  apply. A local built from a resource attribute that is only
-                  known after apply is likewise only known then.
-                </div>
-                <div class="callout">
-                  <strong>Do not name everything.</strong> The Terraform
-                  documentation warns that overusing locals hides values behind
-                  indirection: a reader who meets
-                  <code>local.worker_name_upper</code> has to hunt for its
-                  definition to learn anything. Name an expression when it is
-                  reused or too complex to read inline — not by default.
-                </div>
                 <p class="muted">
                   Sources:
                   <a
@@ -943,10 +907,22 @@ provider "aws" {
                   address, <code>aws_instance.example</code>. Other blocks refer
                   to its attributes as <code>aws_instance.example.id</code>.
                 </p>
+                <div class="callout">
+                  <strong>The name is part of the address.</strong> Renaming
+                  <code>example</code> gives the resource a new address.
+                  Terraform sees a different resource. It destroys the old
+                  instance and creates a new one.
+                </div>
                 <p>
                   The provider defines the block's body. Each provider publishes
                   a schema for its resource types. The schema lists the
                   arguments you set and the attributes the provider returns.
+                  When one resource reads another resource's attribute, that
+                  reference forms an implicit dependency in the graph, and
+                  Terraform creates the referenced resource first. When ordering
+                  is needed but no attribute flows between blocks, the
+                  <code>depends_on</code> meta-argument sets it explicitly.
+                  Meta-arguments get their own page later.
                 </p>
               </section>
 
@@ -1007,7 +983,11 @@ provider "aws" {
                   Reference the result by its address plus an attribute.
                   <code>aws_instance.example.id</code> reads the ID the provider
                   assigned. <code>aws_instance.example.public_ip</code>
-                  reads the address the provider assigned.
+                  reads the address the provider assigned. Some attributes exist
+                  only after apply: the provider assigns the ID when Terraform
+                  creates the instance, so at plan time the value is unknown and
+                  the plan shows
+                  <code>&lt;known after apply&gt;</code> for it.
                 </p>
               </section>
 
@@ -1058,27 +1038,6 @@ provider "aws" {
                   <code>instance_type</code> and the next run updates this
                   instance. Remove the block and the next run destroys it.
                 </p>
-                <div class="callout">
-                  <strong>The name is part of the address.</strong> Renaming
-                  <code>example</code> gives the resource a new address.
-                  Terraform sees a different resource. It destroys the old
-                  instance and creates a new one.
-                </div>
-                <div class="callout">
-                  <strong>Some attributes exist only after apply.</strong> The
-                  provider assigns the ID when Terraform creates the instance.
-                  At plan time the value is unknown. The plan shows
-                  <code>&lt;known after apply&gt;</code> for it.
-                </div>
-                <div class="callout">
-                  <strong>References order Terraform's work.</strong> When one
-                  resource reads another resource's attribute, Terraform creates
-                  the referenced resource first. The reference forms an implicit
-                  dependency in the graph. When ordering is needed but no
-                  attribute flows between blocks, the
-                  <code>depends_on</code> meta-argument sets it explicitly.
-                  Meta-arguments get their own page later.
-                </div>
                 <p class="muted">
                   Sources:
                   <a
@@ -1181,7 +1140,13 @@ provider "aws" {
                   Read a result by its address plus an attribute.
                   <code>data.aws_ami.latest.id</code> reads the ID of the image
                   the query found. A resource can set
-                  <code>ami = data.aws_ami.latest.id</code>.
+                  <code>ami = data.aws_ami.latest.id</code>. If a query depends
+                  on a resource Terraform has not created yet, its inputs are
+                  unknown at plan time, so Terraform defers the read to apply
+                  and the plan marks the result unknown until then. Terraform
+                  records the returned value in state for audit — the record
+                  shows which image the plan selected — and still owns nothing
+                  it read.
                 </p>
               </section>
 
@@ -1249,23 +1214,6 @@ resource "aws_instance" "example" {
                   <code>ami</code> from <code>data.aws_ami.latest.id</code>.
                   Terraform creates the instance and owns its lifecycle.
                 </p>
-                <div class="callout">
-                  <strong>A read can wait until apply.</strong> If a query
-                  depends on a resource Terraform has not created yet, the
-                  inputs are unknown at plan time. Terraform defers the read to
-                  apply. The plan marks the result unknown until then.
-                </div>
-                <div class="callout">
-                  <strong>Data blocks create and modify nothing.</strong> The
-                  block only runs a query the provider offers. Results are
-                  attributes to read, not objects to manage.
-                </div>
-                <div class="callout">
-                  <strong>The result lands in state for audit.</strong>
-                  Terraform records the returned value in state. The record
-                  shows which image the plan selected. Terraform still owns
-                  nothing it read.
-                </div>
                 <p class="muted">
                   Sources:
                   <a
@@ -1315,7 +1263,11 @@ resource "aws_instance" "example" {
                 <p>
                   The block takes one label: the output's name. Unlike a
                   provider's block, the body has a fixed, short list of
-                  arguments. This table is the whole list of value arguments.
+                  arguments. This table is the whole list of value arguments. An
+                  <code>output</code> block can also set meta-arguments such as
+                  <code>depends_on</code>. This pane covers only
+                  <code>value</code>, <code>description</code>, and
+                  <code>sensitive</code>.
                 </p>
                 <div class="table-wrap">
                   <table>
@@ -1346,8 +1298,14 @@ resource "aws_instance" "example" {
                         <td><code>sensitive</code></td>
                         <td>
                           Optional. Set it to <code>true</code> to redact the
-                          value in CLI output. The value still lands in state —
-                          see the callouts below.
+                          value in CLI output: it prints as
+                          <code>&lt;sensitive&gt;</code> instead of the value.
+                          The value still lands in state in the clear, so
+                          protect the state file. Sensitivity also propagates
+                          through expressions that consume a sensitive value, so
+                          an output built from one must also set
+                          <code>sensitive = true</code>. Terraform errors if it
+                          does not, rather than silently masking it.
                         </td>
                       </tr>
                     </tbody>
@@ -1425,26 +1383,6 @@ output "db_password" {
                   child module, the parent would read
                   <code>module.&lt;label&gt;.instance_public_ip</code> instead.
                 </p>
-                <div class="callout">
-                  <strong
-                    ><code>sensitive</code> masks the display, not the
-                    state.</strong
-                  >
-                  The <code>db_password</code> output prints as
-                  <code>&lt;sensitive&gt;</code> instead of the password. The
-                  value still lands in state in the clear, so protect the state
-                  file. Sensitivity also propagates through expressions that
-                  consume a sensitive value, so an output built from one must
-                  also set <code>sensitive = true</code>. Terraform errors if it
-                  does not, rather than silently masking it.
-                </div>
-                <div class="callout">
-                  <strong>Meta-arguments get their own page later.</strong> An
-                  <code>output</code> block can also set meta-arguments such as
-                  <code>depends_on</code>. This pane covers only
-                  <code>value</code>, <code>description</code>, and
-                  <code>sensitive</code>.
-                </div>
                 <p class="muted">
                   Sources:
                   <a
@@ -1498,7 +1436,11 @@ output "db_password" {
                   The body has two fixed arguments, <code>source</code> and
                   <code>version</code>. The rest of the body is the child's own
                   inputs. There is no fixed list to learn for those. The child
-                  module defines them.
+                  module defines them. A module call can also set meta-arguments
+                  such as <code>count</code>, <code>for_each</code>, and
+                  <code>providers</code>. This pane covers only
+                  <code>source</code>, <code>version</code>, and the child's
+                  inputs.
                 </p>
                 <div class="table-wrap">
                   <table>
@@ -1524,7 +1466,14 @@ output "db_password" {
                         <td><code>version</code></td>
                         <td>
                           Optional. A version constraint such as
-                          <code>"~&gt; 5.0"</code>. Registry sources only.
+                          <code>"~&gt; 5.0"</code>. Registry sources only: a
+                          local path source such as
+                          <code>./modules/vpc</code> ignores
+                          <code>version</code> and tracks your working tree
+                          instead. Changing <code>source</code> — or
+                          <code>version</code> — requires re-running
+                          <code>terraform init</code>. Init installs the module;
+                          later runs reuse the installed copy.
                         </td>
                       </tr>
                       <tr>
@@ -1550,8 +1499,7 @@ output "db_password" {
                 <p>
                   The <code>source</code> here is a local path, relative to the
                   calling module. No <code>version</code> appears. A local path
-                  has no version to pin, as the callouts below explain. Read a
-                  result with the call's label:
+                  has no version to pin. Read a result with the call's label:
                   <code>module.&lt;label&gt;.&lt;output&gt;</code>.
                 </p>
               </section>
@@ -1621,29 +1569,6 @@ resource "aws_instance" "example" {
                   child exposed. Element <code>[0]</code> is the first public
                   subnet. The instance runs in that subnet.
                 </p>
-                <div class="callout">
-                  <strong><code>version</code> is for registry sources.</strong>
-                  A local path source such as <code>./modules/vpc</code> ignores
-                  <code>version</code>. It tracks your working tree instead.
-                  Changing <code>source</code> — or <code>version</code> —
-                  requires re-running <code>terraform init</code>. Init installs
-                  the module. Later runs reuse the installed copy.
-                </div>
-                <div class="callout">
-                  <strong>Values cross only at the boundary.</strong> The parent
-                  cannot read the child's resources or
-                  <code>locals</code> directly. It reads
-                  <code>module.vpc</code> outputs only. The child likewise sees
-                  only the arguments the call passes in.
-                </div>
-                <div class="callout">
-                  <strong>Meta-arguments get their own page later.</strong> A
-                  module call can also set meta-arguments such as
-                  <code>count</code>, <code>for_each</code>, and
-                  <code>providers</code>. This pane covers only
-                  <code>source</code>, <code>version</code>, and the child's
-                  inputs.
-                </div>
                 <p class="muted">
                   Sources:
                   <a

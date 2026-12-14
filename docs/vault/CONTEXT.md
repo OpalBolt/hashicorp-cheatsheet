@@ -94,7 +94,7 @@ Vault running as an integrated-storage (raft) cluster that elects a leader and f
 _Avoid_: Failover, clustering
 
 **Autopilot**:
-The Raft subsystem that manages cluster membership: it stabilises joining servers, removes dead ones and (Enterprise) walks the cluster to a new Vault version. On by default since Vault 1.7.
+The Raft subsystem that manages cluster membership: it stabilises joining servers, removes dead ones and (Enterprise) walks the cluster to a new Vault version. On by default.
 
 ### Watching Vault
 

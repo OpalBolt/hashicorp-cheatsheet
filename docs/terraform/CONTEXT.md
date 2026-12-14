@@ -1,6 +1,6 @@
 # Terraform
 
-The domain language of the Terraform half of the cheatsheet. Scope: configuration language first (blocks), Associate-level understanding, version-gated features marked.
+The domain language of the Terraform half of the cheatsheet. Scope: configuration language first (blocks), Associate-level understanding, documented against current stable Terraform; older versions may differ.
 
 ## Language
 
