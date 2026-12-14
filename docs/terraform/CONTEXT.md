@@ -22,6 +22,10 @@ _Avoid_: Parameter (say input variable, or the variable's name)
 A name defined in a `locals` block for an expression derived inside one module, read as `local.<name>`. Not supplied by the caller, and not visible outside the module.
 _Avoid_: Temporary variable, computed variable
 
+**Output**:
+An `output` block: a value a module exposes to its caller. A parent reads a child module's output as `module.<label>.<name>`. In the root module, Terraform prints outputs after apply. `terraform output`, HCP Terraform, and remote-state readers use them.
+_Avoid_: Return value, export
+
 **Resource**:
 A `resource` block: one piece of infrastructure a provider creates, updates, and destroys for this module. Terraform owns its lifecycle and records it in state under its resource address.
 _Avoid_: Object, entity
@@ -33,6 +37,18 @@ _Avoid_: Name alone, provider ID (that is an attribute the provider assigns, not
 **Data source**:
 A `data` block: a read-only query a provider runs against existing infrastructure. It fetches attributes for other blocks to consume. Terraform creates nothing and owns nothing.
 _Avoid_: Read-only resource, lookup
+
+**Module**:
+A `module` block: a call to another configuration as a unit. The child module's input variables become the block's arguments. Its outputs become the block's results, read as `module.<label>.<output>`. The child runs in its own scope. This is composition, not inclusion.
+_Avoid_: Inclusion
+
+**Root module**:
+The module in the directory where you run `terraform init` and `terraform apply`. It holds the `terraform` block and the provider configurations other modules rely on. Nothing calls it.
+_Avoid_: Main module, top-level module
+
+**Child module**:
+A module called by a `module` block in a parent module. It receives inputs through its `variable` blocks. It hands back values through its `output` blocks. It keeps its own scope and state entries.
+_Avoid_: Submodule, included directory
 
 **Meta-argument**:
 An argument that modifies how a block behaves rather than describing the thing it declares (`count`, `for_each`, `depends_on`, `lifecycle`). Deliberately out of scope for the first page.

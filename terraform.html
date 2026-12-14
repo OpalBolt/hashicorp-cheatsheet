@@ -1289,9 +1289,168 @@ resource "aws_instance" "example" {
               hidden
             >
               <section class="block">
-                <h2>Output</h2>
+                <h2>What the <code>output</code> block is</h2>
+                <p>
+                  The <code>output</code> block exposes a value from the module.
+                  It is the value the module hands back to whoever called it. A
+                  <code>variable</code> block receives a value from the caller.
+                  A <code>locals</code> block derives one inside the module. An
+                  <code>output</code> block sends one out.
+                </p>
+                <p>
+                  What happens to the value depends on where the block sits. In
+                  a child module, the output is how the parent reads a result.
+                  The parent uses
+                  <code>module.&lt;label&gt;.&lt;output&gt;</code>. In the root
+                  module, Terraform prints the outputs after <code>apply</code>.
+                  The <code>terraform output</code> command, HCP Terraform, and
+                  other configurations that read this state can then use the
+                  values.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  The block takes one label: the output's name. Unlike a
+                  provider's block, the body has a fixed, short list of
+                  arguments. This table is the whole list.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Argument</th>
+                        <th>What it does</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>value</code></td>
+                        <td>
+                          Required. The expression to expose. It can be any
+                          value — a resource attribute such as
+                          <code>aws_instance.example.public_ip</code>, a
+                          variable, a local, or a collection built from them.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>description</code></td>
+                        <td>
+                          Optional. Help text for whoever reads the output.
+                          Editors and generated documentation show it.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>sensitive</code></td>
+                        <td>
+                          Optional. Set it to <code>true</code> to redact the
+                          value in CLI output. The value still lands in state —
+                          see the callouts below.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>output "&lt;NAME&gt;" {
+  value       = &lt;expression&gt;
+  description = "What this value is for."
+  sensitive   = true
+}</code></pre>
+                <p>
+                  The label is the output's name. A parent module reads a child
+                  module's output as
+                  <code>module.&lt;label&gt;.&lt;output&gt;</code>, using the
+                  module call's label first and this label second.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>When the caller needs a produced value.</strong>
+                    A child module exposes a resource attribute to its parent
+                    this way — a subnet ID, a public IP, a generated name.
+                  </li>
+                  <li>
+                    <strong>At the root, for values needed after apply.</strong>
+                    Print the value so <code>terraform output</code>, HCP
+                    Terraform, or a configuration reading this state can use it
+                    later.
+                  </li>
+                  <li>
+                    <strong>With a <code>description</code>.</strong> The
+                    description is the contract a caller reads. Set it when
+                    anyone else calls the module.
+                  </li>
+                  <li>
+                    <strong>Not for reuse inside the module.</strong> A value
+                    only this module needs belongs in <code>locals</code>. An
+                    output publishes it outside, where the caller can depend on
+                    it.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  Expose the public IP of the instance from the
+                  <code>resource</code> pane, plus a password that must not
+                  print in the clear:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>output "instance_public_ip" {
+  value       = aws_instance.example.public_ip
+  description = "Public IP address of the example instance."
+}
+
+output "db_password" {
+  value     = var.db_password
+  sensitive = true
+}</code></pre>
+                <p>
+                  After <code>apply</code>, Terraform prints
+                  <code>instance_public_ip</code> with the address the provider
+                  assigned. Later,
+                  <code>terraform output instance_public_ip</code>
+                  reads the same value back from state. If this block sat in a
+                  child module, the parent would read
+                  <code>module.&lt;label&gt;.instance_public_ip</code> instead.
+                </p>
+                <div class="callout">
+                  <strong
+                    ><code>sensitive</code> masks the display, not the
+                    state.</strong
+                  >
+                  The <code>db_password</code> output prints as
+                  <code>(sensitive value)</code> instead of the password. The
+                  value still lands in state in the clear, so protect the state
+                  file. Sensitivity also propagates through expressions that
+                  consume a sensitive value. A value built from one stays masked
+                  in CLI output too.
+                </div>
+                <div class="callout">
+                  <strong>Meta-arguments get their own page later.</strong> An
+                  <code>output</code> block can also set meta-arguments such as
+                  <code>depends_on</code>. This pane covers only
+                  <code>value</code>, <code>description</code>, and
+                  <code>sensitive</code>.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/output"
+                    rel="noopener"
+                    >The output block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/values/outputs"
+                    rel="noopener"
+                    >Output values</a
+                  >.
                 </p>
               </section>
             </div>
@@ -1304,9 +1463,193 @@ resource "aws_instance" "example" {
               hidden
             >
               <section class="block">
-                <h2>Module</h2>
+                <h2>What the <code>module</code> block is</h2>
+                <p>
+                  The <code>module</code> block calls another configuration as a
+                  unit. That other configuration is a child module. The
+                  configuration making the call is its parent — the root module
+                  when nothing sits above it.
+                </p>
+                <p>
+                  The child's input variables become the block's arguments. The
+                  child's outputs become the block's results. The parent reads a
+                  result as <code>module.&lt;label&gt;.&lt;output&gt;</code>.
+                  The label is a name you choose for this call. It must be
+                  unique among module calls in the module.
+                </p>
+                <p>
+                  This is composition, not inclusion. The child runs in its own
+                  scope, with its own state entries under the call's label. The
+                  parent does not merge the child's blocks into its own module.
+                  Values cross the boundary only as arguments in and outputs
+                  out.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  The body has two fixed arguments, <code>source</code> and
+                  <code>version</code>. The rest of the body is the child's own
+                  inputs. There is no fixed list to learn for those. The child
+                  module defines them.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Argument</th>
+                        <th>What it does</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>source</code></td>
+                        <td>
+                          Required. Where the child module comes from. A
+                          registry address has the form
+                          <code>namespace/name/provider</code>, such as
+                          <code>terraform-aws-modules/vpc/aws</code>. A local
+                          path such as <code>./modules/vpc</code> points at a
+                          nearby directory. A git address names a repository.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>version</code></td>
+                        <td>
+                          Optional. A version constraint such as
+                          <code>"~&gt; 5.0"</code>. Registry sources only.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Child inputs</td>
+                        <td>
+                          One argument per input variable the child declares.
+                          Each name matches a <code>variable</code> block in the
+                          child. If the child declares
+                          <code>variable "cidr"</code>, the call sets
+                          <code>cidr</code>.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>module "&lt;LABEL&gt;" {
+  source = "./modules/vpc"
+
+  # Arguments for the child's input variables:
+  cidr   = "10.0.0.0/16"
+}</code></pre>
+                <p>
+                  The <code>source</code> here is a local path, relative to the
+                  calling module. No <code>version</code> appears. A local path
+                  has no version to pin, as the callouts below explain. Read a
+                  result with the call's label:
+                  <code>module.&lt;label&gt;.&lt;output&gt;</code>.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>When a configuration repeats as a unit.</strong>
+                    Package a network, a service, or a stack once as a child
+                    module. Call it instead of copying its blocks into every
+                    root module.
+                  </li>
+                  <li>
+                    <strong
+                      >When a published module already does the job.</strong
+                    >
+                    Call a registry module, supply its inputs, and read its
+                    outputs. The child <code>variable</code> and
+                    <code>output</code> blocks are its contract.
+                  </li>
+                  <li>
+                    <strong>Twice, under two labels.</strong> Call the same
+                    child once per environment or network. Each call sets its
+                    own inputs. Each call keeps its own state entries.
+                  </li>
+                  <li>
+                    <strong>Not as an include.</strong> Blocks do not merge into
+                    one scope. The child cannot read the parent's variables or
+                    locals, and the parent cannot read the child's internals.
+                    Pass values in as arguments. Read values out as outputs.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  Call a registry VPC module with two inputs. Feed one of its
+                  outputs into the instance from the <code>resource</code>
+                  pane:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>module "vpc" {
+  source  = "terraform-aws-modules/vpc/aws"
+  version = "~&gt; 5.0"
+
+  name = "example"
+  cidr = "10.0.0.0/16"
+}
+
+resource "aws_instance" "example" {
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t3.micro"
+  subnet_id     = module.vpc.public_subnets[0]
+
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }
+}</code></pre>
+                <p>
+                  Inputs go in first. <code>name</code> and <code>cidr</code>
+                  here set the child's input variables of the same names.
+                  Outputs come out second.
+                  <code>module.vpc.public_subnets</code> reads the list the
+                  child exposed. Element <code>[0]</code> is the first public
+                  subnet. The instance runs in that subnet.
+                </p>
+                <div class="callout">
+                  <strong><code>version</code> is for registry sources.</strong>
+                  A local path source such as <code>./modules/vpc</code> ignores
+                  <code>version</code>. It tracks your working tree instead.
+                  Changing <code>source</code> — or <code>version</code> —
+                  requires re-running <code>terraform init</code>. Init installs
+                  the module. Later runs reuse the installed copy.
+                </div>
+                <div class="callout">
+                  <strong>Values cross only at the boundary.</strong> The parent
+                  cannot read the child's resources or
+                  <code>locals</code> directly. It reads
+                  <code>module.vpc</code> outputs only. The child likewise sees
+                  only the arguments the call passes in.
+                </div>
+                <div class="callout">
+                  <strong>Meta-arguments get their own page later.</strong> A
+                  module call can also set meta-arguments such as
+                  <code>count</code>, <code>for_each</code>, and
+                  <code>providers</code>. This pane covers only
+                  <code>source</code>, <code>version</code>, and the child's
+                  inputs.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/module"
+                    rel="noopener"
+                    >The module block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/modules"
+                    rel="noopener"
+                    >Modules</a
+                  >.
                 </p>
               </section>
             </div>
