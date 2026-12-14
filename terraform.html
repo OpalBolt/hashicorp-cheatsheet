@@ -103,10 +103,20 @@
               <button
                 class="subtab"
                 role="tab"
-                id="subtab-terraform"
-                aria-controls="subview-terraform"
+                id="subtab-overview"
+                aria-controls="subview-overview"
                 aria-selected="true"
                 tabindex="0"
+              >
+                Overview
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-terraform"
+                aria-controls="subview-terraform"
+                aria-selected="false"
+                tabindex="-1"
               >
                 terraform
               </button>
@@ -185,8 +195,284 @@
             <div
               class="subview"
               role="tabpanel"
+              id="subview-overview"
+              aria-labelledby="subtab-overview"
+            >
+              <section class="block">
+                <h2>What a block is</h2>
+                <p>
+                  A block is HCL's unit of configuration. A Terraform file is a
+                  list of blocks, and each block does one job. Eight block types
+                  do all the work on this page. They share one shape.
+                </p>
+                <p>
+                  The first word is the block type. Quoted labels follow it.
+                  Braces then open the body, where the settings sit:
+                </p>
+                <pre><code>block_type "label_one" "label_two" {
+  argument = expression
+}</code></pre>
+                <p>
+                  Read a real block that way. In
+                  <code>resource "aws_instance" "web" { … }</code>, the type is
+                  <code>resource</code>. The first label,
+                  <code>aws_instance</code>, is the provider's resource type.
+                  The second label, <code>web</code>, is a name you choose for
+                  this instance of that type. The body between the braces holds
+                  its settings.
+                </p>
+                <p>
+                  Not every block takes labels. <code>terraform</code> and
+                  <code>locals</code> take none. <code>provider</code>,
+                  <code>variable</code>, <code>output</code> and
+                  <code>module</code> take one. <code>resource</code> and
+                  <code>data</code> take two. The count is fixed by the block
+                  type. Each pane below shows its own.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>The grammar every block shares</h2>
+                <p>
+                  Each argument in a body is a name, an equals sign, and an
+                  expression: <code>name = expression</code>. The name is the
+                  setting; the expression supplies its value — a literal, a
+                  collection, a function call, or a reference to another block's
+                  value. Some bodies also hold nested blocks, such as
+                  <code>backend</code> inside <code>terraform</code>. A nested
+                  block follows the same shape.
+                </p>
+                <p>
+                  References are how blocks talk to each other.
+                  <code>var.environment</code> reads the input variable named
+                  <code>environment</code>. <code>local.common_tags</code> reads
+                  a value a <code>locals</code> block derived.
+                  <code>data.aws_ami.latest.id</code> reads the ID a
+                  <code>data</code> block found.
+                  <code>aws_instance.example.id</code> reads an attribute a
+                  <code>resource</code> block created.
+                </p>
+                <p>
+                  Keep the two parts apart. Labels sit before the body and
+                  identify the thing — its type, its name, or both. Arguments
+                  sit inside the body and configure it. The same block type can
+                  repeat with different labels: two <code>aws_instance</code>
+                  resources are two blocks, told apart by their second label.
+                </p>
+                <div class="callout">
+                  Some arguments change how a block behaves rather than what it
+                  declares — <code>count</code>, <code>for_each</code>,
+                  <code>depends_on</code>, <code>lifecycle</code>. These are
+                  meta-arguments. They get their own page later. The eight panes
+                  note them where they matter.
+                </div>
+              </section>
+
+              <section class="block">
+                <h2>The eight blocks at a glance</h2>
+                <p>
+                  Read the eight panes in this order. Each block type does one
+                  job, and each pane teaches that job, its syntax shape, and
+                  when to use it.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Block</th>
+                        <th>Its job</th>
+                        <th>Read</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>terraform</code></td>
+                        <td>
+                          Configures Terraform itself — version, providers to
+                          install, and where state lives.
+                        </td>
+                        <td>
+                          <a
+                            href="#terraform"
+                            aria-label="Open the terraform pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>provider</code></td>
+                        <td>
+                          Configures a plugin — the region, endpoint, or
+                          credentials it needs to connect.
+                        </td>
+                        <td>
+                          <a
+                            href="#provider"
+                            aria-label="Open the provider pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>variable</code></td>
+                        <td>
+                          Declares an input variable — a value the caller
+                          supplies to the module.
+                        </td>
+                        <td>
+                          <a
+                            href="#variable"
+                            aria-label="Open the variable pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>locals</code></td>
+                        <td>
+                          Names a derived value — an expression computed inside
+                          the module, for reuse in it.
+                        </td>
+                        <td>
+                          <a href="#locals" aria-label="Open the locals pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>resource</code></td>
+                        <td>
+                          Declares infrastructure Terraform creates, updates,
+                          and destroys.
+                        </td>
+                        <td>
+                          <a
+                            href="#resource"
+                            aria-label="Open the resource pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>data</code></td>
+                        <td>
+                          Reads what already exists — a query against
+                          infrastructure Terraform does not own.
+                        </td>
+                        <td>
+                          <a href="#data" aria-label="Open the data pane">→</a>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>output</code></td>
+                        <td>
+                          Exposes a value — hands one result back to the caller.
+                        </td>
+                        <td>
+                          <a href="#output" aria-label="Open the output pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>module</code></td>
+                        <td>
+                          Calls another configuration as a unit — inputs in,
+                          outputs out.
+                        </td>
+                        <td>
+                          <a href="#module" aria-label="Open the module pane"
+                            >→</a
+                          >
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </section>
+
+              <section class="block">
+                <h2>A root module in one glance</h2>
+                <p>
+                  One small root module shows several blocks side by side. It
+                  pins Terraform and the AWS provider, takes an
+                  <code>environment</code> input, creates one instance tagged
+                  with it, and prints the instance's public IP:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>terraform {
+  required_version = "~&gt; 1.17"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 5.0"
+    }
+  }
+}
+
+variable "environment" {
+  type        = string
+  description = "Deployment environment. One of: dev, staging, prod."
+  default     = "dev"
+}
+
+provider "aws" {
+  region = "us-east-1"
+}
+
+resource "aws_instance" "example" {
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t3.micro"
+
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }
+}
+
+output "instance_public_ip" {
+  value       = aws_instance.example.public_ip
+  description = "Public IP address of the example instance."
+}</code></pre>
+                <p>
+                  Read it top to bottom. The <code>terraform</code> block pins
+                  the tooling. The <code>variable</code> block receives the
+                  environment. The <code>provider</code> block connects AWS in
+                  <code>us-east-1</code>. The <code>resource</code> block
+                  creates the instance and takes its
+                  <code>Environment</code> tag from
+                  <code>var.environment</code>. The <code>output</code> block
+                  exposes the instance's public IP. Each block does one job. The
+                  references between them carry the values.
+                </p>
+                <p>
+                  The eight panes that follow take these blocks one at a time:
+                  what each one is, its syntax shape, when to use it, and a
+                  worked example.
+                </p>
+                <p class="muted">
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/syntax/configuration"
+                    rel="noopener"
+                    >Configuration language syntax</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/syntax/configuration#blocks"
+                    rel="noopener"
+                    >Blocks</a
+                  >.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
               id="subview-terraform"
               aria-labelledby="subtab-terraform"
+              hidden
             >
               <section class="block">
                 <h2>What the <code>terraform</code> block is</h2>

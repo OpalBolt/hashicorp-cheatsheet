@@ -10,6 +10,10 @@ The domain language of the Terraform half of the cheatsheet. Scope: configuratio
 A top-level unit of HCL configuration — one of `terraform`, `provider`, `variable`, `locals`, `resource`, `data`, `output`, `module`. The first Terraform page covers exactly these eight.
 _Avoid_: Block type (the type is a property of the block, not the thing itself)
 
+**Argument**:
+A `name = expression` line in a block body. The name identifies the setting, and the expression supplies its value. Labels before the body identify the thing; arguments configure it.
+_Avoid_: Attribute (an attribute is a value a resource or data source returns and other blocks read by reference — a setting you write in a body is an argument)
+
 **Provider configuration**:
 The settings a `provider` block supplies for one provider in one module — its region, endpoint or credentials. An _alias_ names an additional configuration of the same provider, so one provider can serve two regions or accounts.
 _Avoid_: Provider block (that is the syntax, not the thing configured)
