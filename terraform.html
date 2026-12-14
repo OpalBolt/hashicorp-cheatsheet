@@ -379,9 +379,175 @@
               hidden
             >
               <section class="block">
-                <h2>Provider</h2>
+                <h2>What the <code>provider</code> block is</h2>
+                <p>
+                  The <code>provider</code> block configures one provider — the
+                  plugin that manages a cloud or an API — for this module. It
+                  supplies the settings that plugin needs to connect: a region,
+                  an endpoint, a profile, or credentials read from the
+                  environment. A provider's resources cannot be created until
+                  Terraform has a configuration for that provider.
+                </p>
+                <p>
+                  Declaring and configuring are two separate steps. The
+                  <code>terraform</code> block declares which provider to
+                  install, in <code>required_providers</code>. The
+                  <code>provider</code> block then configures it. Its label is
+                  the local name from the declaration — <code>aws</code> — not
+                  the source address, <code>hashicorp/aws</code>.
+                </p>
+                <p>
+                  Provider configurations belong in the root module. A child
+                  module declares the providers it needs in its own
+                  <code>required_providers</code>, but the caller passes the
+                  configurations in. The child does not set credentials or a
+                  region itself.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  The body is provider-specific: each provider documents its own
+                  arguments. One argument is common to every provider,
+                  <code>alias</code>, covered in the table below.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Argument</th>
+                        <th>What it does</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>alias</code></td>
+                        <td>
+                          Optional. Names an additional configuration of the
+                          same provider, such as the same cloud in another
+                          region. Without an <code>alias</code>, the block is
+                          the default configuration.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Provider-specific</td>
+                        <td>
+                          The rest of the body. Arguments come from the
+                          provider's own documentation — for example
+                          <code>region</code> for the AWS provider.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>provider "aws" {
+  region = "us-east-1"
+}
+
+# An additional configuration of the same provider:
+provider "aws" {
+  alias  = "west"
+  region = "us-west-2"
+}</code></pre>
+                <p>
+                  Both blocks configure the provider declared as
+                  <code>aws</code> in <code>required_providers</code>. The first
+                  is the default configuration. The second is a named,
+                  additional configuration — how Terraform refers to it is
+                  covered by a callout in the worked example.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>In the root module, before its resources.</strong>
+                    Set the region, endpoint or profile the provider needs to
+                    connect. Those settings apply to every resource of that
+                    provider in the module.
+                  </li>
+                  <li>
+                    <strong>Twice, when one provider serves two places.</strong>
+                    Give the second configuration an
+                    <code>alias</code> — another region, another account, or
+                    another tenant of the same API.
+                  </li>
+                  <li>
+                    <strong>Not when the defaults already work.</strong> An
+                    empty <code>provider</code> block may be omitted entirely:
+                    Terraform assumes a default, empty configuration, and many
+                    providers read credentials and settings from the environment
+                    or a shared config file instead.
+                  </li>
+                  <li>
+                    <strong>Not for versions.</strong> Pinning a provider
+                    version belongs in <code>required_providers</code> inside
+                    the <code>terraform</code> block, not here.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  A root module configures AWS in two regions, using the same
+                  profile for both:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>provider "aws" {
+  region  = "us-east-1"
+  profile = "example-prod"
+}
+
+provider "aws" {
+  alias   = "west"
+  region  = "us-west-2"
+  profile = "example-prod"
+}</code></pre>
+                <p>
+                  Resources managed by AWS use the default configuration —
+                  <code>us-east-1</code> — unless they name the other one.
+                  Naming it is done with the <code>provider</code>
+                  meta-argument on the resource, covered in the callout below.
+                </p>
+                <div class="callout ent">
+                  <strong>Deprecated:</strong> the <code>version</code> argument
+                  inside a <code>provider</code> block is deprecated since
+                  Terraform 0.13. Pin the provider version in
+                  <code>required_providers</code>, next to its
+                  <code>source</code>, instead.
+                </div>
+                <div class="callout">
+                  <strong
+                    >An <code>alias</code> selects nothing by itself.</strong
+                  >
+                  A resource uses the default configuration unless it sets the
+                  <code>provider</code> meta-argument — for example
+                  <code>provider = aws.west</code>. Meta-arguments get their own
+                  page later; the point here is that two configurations of one
+                  provider is a normal, supported setup.
+                </div>
+                <div class="callout">
+                  <strong>An empty block may be omitted.</strong> If a provider
+                  works from environment variables or a shared config file,
+                  writing <code>provider "aws" {}</code> adds nothing. Terraform
+                  assumes a default empty configuration.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/provider"
+                    rel="noopener"
+                    >The provider block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/providers/configuration"
+                    rel="noopener"
+                    >Provider configuration</a
+                  >.
                 </p>
               </section>
             </div>
@@ -394,9 +560,230 @@
               hidden
             >
               <section class="block">
-                <h2>Variable</h2>
+                <h2>What the <code>variable</code> block is</h2>
+                <p>
+                  The <code>variable</code> block declares one input variable: a
+                  parameter of the module. It is the seam between caller and
+                  module — the caller supplies a value, and the module reads it
+                  as <code>var.&lt;name&gt;</code> anywhere it needs it, in
+                  resources, in <code>locals</code>, or in an
+                  <code>output</code>. The label is the variable's name, and
+                  each variable is declared once.
+                </p>
+                <p>
+                  Declaring a variable makes a module reusable: the same module
+                  can be called for a development environment, a staging one,
+                  and a production one, differing only in the values its caller
+                  passes in. A variable with no
+                  <code>default</code> is a required input — the caller must
+                  supply a value.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Argument</th>
+                        <th>What it does</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><code>type</code></td>
+                        <td>
+                          The value's type, such as <code>string</code>,
+                          <code>number</code>, <code>bool</code>,
+                          <code>list(string)</code>, <code>map(string)</code>,
+                          an <code>object</code>, or <code>any</code>. A
+                          supplied value that does not fit is an error.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>default</code></td>
+                        <td>
+                          The value used when the caller supplies none. Omit it
+                          to make the input required.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>description</code></td>
+                        <td>
+                          Help text for whoever calls the module. Shown in
+                          editors and generated documentation.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>sensitive</code></td>
+                        <td>
+                          Redacts the value in CLI output. It does not keep the
+                          value out of state — see the callouts below.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>nullable</code></td>
+                        <td>
+                          Whether an explicit <code>null</code> counts as the
+                          value, or falls back to <code>default</code>. See the
+                          callouts below.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>validation</code></td>
+                        <td>
+                          A nested block with a <code>condition</code> that must
+                          hold and an <code>error_message</code> shown when it
+                          does not. One or more may be declared.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>variable "example" {
+  type        = string
+  description = "What this value is for."
+  default     = "example-default"
+
+  validation {
+    condition     = var.example != ""
+    error_message = "The example variable must not be empty."
+  }
+}</code></pre>
+                <p>Callers supply the value in one of these ways:</p>
+                <ul>
+                  <li>
+                    <strong>Module arguments.</strong> For a child module, the
+                    <code>module</code> block sets
+                    <code>environment = "prod"</code>.
+                  </li>
+                  <li>
+                    <strong>Command line.</strong>
+                    <code>-var "environment=prod"</code> or
+                    <code>-var-file="prod.tfvars"</code>.
+                  </li>
+                  <li>
+                    <strong>Environment.</strong> A variable named
+                    <code>environment</code> can be set with
+                    <code>TF_VAR_environment</code>.
+                  </li>
+                  <li>
+                    <strong>A <code>.tfvars</code> file.</strong> A file such as
+                    <code>terraform.tfvars</code>, which Terraform loads
+                    automatically, or one named with <code>-var-file</code>.
+                  </li>
+                  <li>
+                    <strong>A workspace.</strong> In HCP Terraform, workspace
+                    variables supply values for cloud runs.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>When the caller must vary the module.</strong>
+                    Environment, instance size, image ID, a name prefix —
+                    anything the same module needs differently on each call.
+                  </li>
+                  <li>
+                    <strong
+                      >With a <code>type</code> and a
+                      <code>description</code>.</strong
+                    >
+                    They are the contract a caller reads. Set them on every
+                    variable.
+                  </li>
+                  <li>
+                    <strong
+                      >With a <code>default</code> only when one value suits
+                      every caller.</strong
+                    >
+                    Omit it when the caller must choose; a missing required
+                    input fails instead of silently picking a value.
+                  </li>
+                  <li>
+                    <strong>Not for derived values.</strong> A value computed
+                    inside the module from other values belongs in
+                    <code>locals</code>. A value the module must hand back
+                    belongs in <code>output</code>. Provider settings belong in
+                    a <code>provider</code> block.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  An <code>environment</code> variable that accepts only three
+                  values, and defaults to <code>dev</code>:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>variable "environment" {
+  type        = string
+  description = "Deployment environment. One of: dev, staging, prod."
+  default     = "dev"
+
+  validation {
+    condition     = contains(["dev", "staging", "prod"], var.environment)
+    error_message = "The environment variable must be one of: dev, staging, prod."
+  }
+}</code></pre>
+                <p>
+                  A caller that supplies nothing gets <code>dev</code>. A caller
+                  that supplies <code>"qa"</code> fails validation before
+                  anything is created, with the <code>error_message</code> as
+                  the explanation. Callers typically read
+                  <code>var.environment</code> into a <code>locals</code> block
+                  or straight into a resource.
+                </p>
+                <div class="callout ent">
+                  <strong>Since Terraform 0.14:</strong>
+                  <code>sensitive = true</code> keeps a value out of CLI output,
+                  but the value is still stored in state. Sensitive means
+                  <em>not shown</em>, not <em>not stored</em> — treat state
+                  accordingly, and reach for ephemeral values (below) for
+                  short-lived secrets.
+                </div>
+                <div class="callout ent">
+                  <strong>Since Terraform 1.1:</strong>
+                  <code>nullable</code> defaults to <code>true</code>, so an
+                  explicit <code>null</code> is the value — it does not fall
+                  back to <code>default</code>. Set
+                  <code>nullable = false</code> and a caller-supplied
+                  <code>null</code> takes the <code>default</code> instead.
+                </div>
+                <div class="callout ent">
+                  <strong>Since Terraform 1.10:</strong> an
+                  <code>ephemeral = true</code> variable holds a short-lived
+                  value, such as a token, that Terraform does not persist in
+                  state. Since 1.11, write-only arguments do the same for
+                  provider arguments a resource should accept but not store.
+                </div>
+                <div class="callout">
+                  <strong
+                    >A <code>validation</code> condition may only reference the
+                    variable itself.</strong
+                  >
+                  It cannot read other variables, resources, or
+                  <code>locals</code> — it checks the one value being supplied,
+                  on its own terms.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/variable"
+                    rel="noopener"
+                    >The variable block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/values/variables"
+                    rel="noopener"
+                    >Input variables</a
+                  >.
                 </p>
               </section>
             </div>
@@ -409,9 +796,124 @@
               hidden
             >
               <section class="block">
-                <h2>Locals</h2>
+                <h2>What the <code>locals</code> block is</h2>
+                <p>
+                  The <code>locals</code> block names an expression for reuse
+                  within one module. Each name you define there — a local value
+                  — can be read anywhere in the module as
+                  <code>local.&lt;name&gt;</code>. It is a derived value: the
+                  module computes it, rather than receiving it.
+                </p>
+                <p>
+                  That is the difference from a <code>variable</code>, which the
+                  caller supplies, and from an <code>output</code>, which the
+                  module hands back. A local stays inside the module. A local's
+                  expression may reference variables, resource attributes, data
+                  sources, functions, and other locals.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  A <code>locals</code> block has no label, and no fixed
+                  arguments. Each argument name you choose becomes a local value
+                  — the argument is the name, and its expression is the value.
+                  Several <code>locals</code> blocks in one module are merged
+                  into a single namespace, so a name must be used only once
+                  across all of them.
+                </p>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>locals {
+  name_one = &lt;expression&gt;
+  name_two = upper(local.name_one)
+}</code></pre>
+                <p>
+                  <code>local.name_two</code> builds on
+                  <code>local.name_one</code> here, but locals may reference
+                  each other in any order — Terraform works out the
+                  dependencies. What a local holds is decided by its expression:
+                  a string, a map of tags, a list, a count, any value.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>When an expression repeats.</strong> A tags map set
+                    on ten resources is one local, referenced ten times — change
+                    it in one place.
+                  </li>
+                  <li>
+                    <strong>When a derivation is complex.</strong> A merged map,
+                    a computed name, a filtered list: give it a name that says
+                    what it is, and the resources that use it stay readable.
+                  </li>
+                  <li>
+                    <strong>Not when the expression is used once.</strong> A
+                    simple, one-use expression inline at its single call site is
+                    clearer than a name that must be chased down.
+                  </li>
+                  <li>
+                    <strong>Not as an input or an output.</strong> Callers
+                    cannot set a local, and other modules cannot read one.
+                    Inputs belong in <code>variable</code> blocks; values to
+                    hand back belong in <code>output</code> blocks.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  Derive a shared tags map and a worker name from the
+                  <code>environment</code> input variable:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>locals {
+  common_tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }
+
+  worker_name       = "${var.environment}-worker"
+  worker_name_upper = upper(local.worker_name)
+}</code></pre>
+                <p>
+                  Resources can now set <code>tags = local.common_tags</code>
+                  instead of repeating the map, and use
+                  <code>local.worker_name</code> wherever the name is needed.
+                  Change <code>var.environment</code> on the next run and the
+                  locals follow: they are recomputed for that run from the new
+                  input.
+                </p>
+                <div class="callout">
+                  <strong>A local's value is fixed for a run.</strong> Terraform
+                  evaluates it once per run; it does not change between plan and
+                  apply. A local built from a resource attribute that is only
+                  known after apply is likewise only known then.
+                </div>
+                <div class="callout">
+                  <strong>Do not name everything.</strong> The Terraform
+                  documentation warns that overusing locals hides values behind
+                  indirection: a reader who meets
+                  <code>local.worker_name_upper</code> has to hunt for its
+                  definition to learn anything. Name an expression when it is
+                  reused or too complex to read inline — not by default.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/locals"
+                    rel="noopener"
+                    >The locals block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/values/locals"
+                    rel="noopener"
+                    >Local values</a
+                  >.
                 </p>
               </section>
             </div>
