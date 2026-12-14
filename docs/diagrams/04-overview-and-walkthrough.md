@@ -5,6 +5,7 @@
 The map has three rows, read from top to bottom: who is calling, what the token may do, and where the secret comes from. Each box is one concept from the list below.
 
 <!-- diagram: dgm10 -->
+
 ```mermaid
 flowchart TB
   subgraph who["1. Who is calling"]
@@ -32,6 +33,7 @@ flowchart TB
 Use these commands to find a path before you guess one. The four rows are the four steps of the recipe above.
 
 <!-- diagram: dgm11 -->
+
 ```mermaid
 flowchart TB
   subgraph r1["1. Find the mount"]
@@ -59,6 +61,7 @@ flowchart TB
 Each row is one phase of the lab. Do the rows from top to bottom. The optional extras add entity policies and dynamic database credentials.
 
 <!-- diagram: dgm12 -->
+
 ```mermaid
 flowchart TB
   subgraph prep["Store and protect a secret (as root)"]

@@ -7,6 +7,7 @@ Diagrams for the Replication tab. Replication is a Vault Enterprise feature. Run
 Performance replication spreads load: secondaries answer reads for clients, and forward writes to the primary. Disaster recovery (DR) replication is a warm standby: it copies nearly everything, including tokens and leases, but serves no client requests until you promote it.
 
 <!-- diagram: dgm13 -->
+
 ```mermaid
 flowchart LR
   subgraph perf["Performance replication"]
@@ -26,6 +27,7 @@ flowchart LR
 One three-node Raft cluster carries the traffic. A second three-node cluster in another site is a DR secondary. Clients only talk to the primary. If the primary site is lost, an operator promotes the DR secondary and repoints clients.
 
 <!-- diagram: dgm14 -->
+
 ```mermaid
 flowchart LR
   C(["Clients"]):::start
@@ -54,6 +56,7 @@ flowchart LR
 A five-node Raft primary spreads over three availability zones, so one zone can fail without losing quorum. Each region has a performance secondary that serves its local clients. Every primary and performance secondary has its own DR secondary in a different site. Each cluster auto-unseals with a cloud KMS or HSM. Regional data sits on local mounts or behind a paths filter.
 
 <!-- diagram: dgm15 -->
+
 ```mermaid
 flowchart TB
   subgraph r1["Region 1"]
@@ -86,6 +89,7 @@ flowchart TB
 A DR secondary cannot take over by itself. An operator makes a batch token ahead of time and keeps it safe. After a failure, the operator uses it to generate a DR operation token on the secondary with a quorum of key holders, promotes the secondary, then repoints clients. Performance secondaries that followed the old primary must be updated to follow the new one.
 
 <!-- diagram: dgm16 -->
+
 ```mermaid
 flowchart TB
   A["Primary fails"]:::deny --> B{"Can the primary<br/>come back soon?"}:::decide
@@ -102,6 +106,7 @@ flowchart TB
 A performance secondary answers reads from its own copy. A write to replicated data goes to the primary first, and the secondary gets the result back through replication. A local mount is different: its reads and writes stay on this cluster and never reach the primary.
 
 <!-- diagram: dgm17 -->
+
 ```mermaid
 flowchart TB
   Q(["Client request<br/>to a performance secondary"]):::start --> K{"What is the path?"}:::decide
@@ -116,6 +121,7 @@ flowchart TB
 Cluster A is the primary and cluster B is its DR secondary. Enable replication first. Make the batch token only after replication works, because the policy and the token role copy to B.
 
 <!-- diagram: dgm18 -->
+
 ```mermaid
 flowchart TB
   A1["On A: enable DR primary<br/>sys/replication/dr/primary/enable"]:::step --> A2["On A: create a secondary token<br/>sys/replication/dr/primary/secondary-token"]:::step
@@ -134,6 +140,7 @@ flowchart TB
 Vault never promotes B by itself. A person decides that A is really down, then generates a DR operation token on B and promotes B. If A is still running, demote A first.
 
 <!-- diagram: dgm19 -->
+
 ```mermaid
 flowchart TB
   S(["A is unreachable"]):::deny --> Q{"Is A really down?<br/>Check from more than one network"}:::decide
@@ -154,6 +161,7 @@ flowchart TB
 A comes back and still thinks it is the primary. Keep it away from clients until it is demoted. Rejoining A needs no storage wipe. Staying on B is a valid end state.
 
 <!-- diagram: dgm20 -->
+
 ```mermaid
 flowchart TB
   S(["A comes back<br/>B is the primary"]):::start --> I["Keep A off the client path"]:::note

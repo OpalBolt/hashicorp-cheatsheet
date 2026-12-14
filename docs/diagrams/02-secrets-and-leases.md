@@ -5,6 +5,7 @@
 Pick the path by asking whether Vault generates the value and who changes it.
 
 <!-- diagram: dgm4 -->
+
 ```mermaid
 flowchart TD
   Start(["Need a secret for an app or user"]):::start --> Gen{{"Does Vault generate the value?"}}:::decide
@@ -22,6 +23,7 @@ flowchart TD
 A caller reads a dynamic secret and gets a lease. Renewing extends it up to `max_ttl`. The lease ends by expiry or by revoke. Either way, Vault deletes the dynamic secret.
 
 <!-- diagram: dgm5 -->
+
 ```mermaid
 flowchart TD
   Req(["Caller reads database/creds/role"]):::start --> Issue["Vault creates a database user<br/>and a lease: lease_id, lease_duration"]:::step
@@ -41,6 +43,7 @@ flowchart TD
 Each write adds a version. A soft delete hides a version and can be undone. Destroy removes the data for good. The KV v2 table lists the API path behind each command.
 
 <!-- diagram: dgm6 -->
+
 ```mermaid
 flowchart LR
   Put(["vault kv put"]):::start -->|"each write adds a version"| Live["<b>Live version</b><br/>vault kv get returns the latest<br/>-version=N returns an older one"]:::ok

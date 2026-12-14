@@ -7,6 +7,7 @@ Diagrams for the glossary terms in [CONTEXT.md](../../CONTEXT.md). Run `python3 
 A path has three parts: the mount, what the mount exposes, and the name. The first segment picks the mount. The mount's engine reads the rest. The two examples show a static secret and a dynamic secret.
 
 <!-- diagram: dgm0 -->
+
 ```mermaid
 flowchart TB
   subgraph kv["Static secret"]
@@ -29,6 +30,7 @@ flowchart TB
 Vault checks the token before it routes the request. Login paths are the exception: they need no token, because they are how you get one. If the policy allows the request, the first segment of the path picks the component that handles it.
 
 <!-- diagram: dgm2 -->
+
 ```mermaid
 flowchart TD
   R(["Request: method and path<br/>for example GET secret/data/app/db"]):::start --> L{{"Is it a login path?<br/>auth/#lt;method#gt;/login"}}:::decide
@@ -47,6 +49,7 @@ flowchart TD
 A role is a named configuration. Its meaning depends on the mount it sits on. Always name the mount when you say "role".
 
 <!-- diagram: dgm3 -->
+
 ```mermaid
 flowchart LR
   R(["A role is a named<br/>configuration on a mount"]):::start --> AR["<b>AppRole role</b><br/>auth/approle/role/name"]:::mount

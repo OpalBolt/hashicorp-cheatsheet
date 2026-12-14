@@ -5,6 +5,7 @@
 The eight numbered boxes match the eight step buttons in the Identity to access tab. Login happens once and gives the caller a token. Every request after that sends the token, and Vault checks its policies.
 
 <!-- diagram: dgm7 -->
+
 ```mermaid
 flowchart LR
   subgraph login["Login: once"]
@@ -29,6 +30,7 @@ flowchart LR
 One entity can have aliases in several auth methods. Whichever way the caller logs in, the token gets the policies of the auth method's role or user plus the policies of the entity. Policies attach to tokens, never to secrets.
 
 <!-- diagram: dgm8 -->
+
 ```mermaid
 flowchart LR
   subgraph logins["Login identities"]
@@ -47,6 +49,7 @@ flowchart LR
 Vault gathers every policy on the token. Rules for the same path are merged, and the most specific matching path wins. If no rule allows the request, Vault denies it (default deny). `deny` always wins.
 
 <!-- diagram: dgm9 -->
+
 ```mermaid
 flowchart TD
   R(["Request: read secret/data/app/db"]):::start --> P["Gather every policy on the token<br/>default, app-read"]:::step
