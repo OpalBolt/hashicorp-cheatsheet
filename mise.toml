@@ -1,0 +1,14 @@
+# mise tasks — https://mise.jdx.dev/tasks/
+# serve: stage exactly what the GitHub Pages workflow ships (see
+# .github/workflows/pages.yml) and serve it, so a local preview never
+# exposes .git or the repo's working files.
+
+[tasks.serve]
+description = "Stage the deploy page set and serve it on 0.0.0.0:8000"
+run = """
+mkdir -p .scratch/site-preview
+rm -rf .scratch/site-preview/*
+cp -r index.html vault.html terraform.html wiring.js vault.js terraform.js styles.css icon .scratch/site-preview/
+echo "Preview: http://$(hostname -I | awk '{print $1}'):8000/ (Ctrl+C to stop)"
+python3 -m http.server 8000 --directory .scratch/site-preview --bind 0.0.0.0
+"""
