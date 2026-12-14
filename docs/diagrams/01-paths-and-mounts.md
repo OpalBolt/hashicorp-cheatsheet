@@ -1,6 +1,6 @@
 # Paths and mounts
 
-Diagrams for the glossary terms in [CONTEXT.md](../vault/CONTEXT.md). Run `python3 docs/diagrams/render.py` to put them into `index.html`.
+Diagrams for the glossary terms in [CONTEXT.md](../vault/CONTEXT.md). Run `python3 docs/diagrams/render.py` to put them into `src/index.html`.
 
 ## 1. Splitting a path into mount, engine API and name
 

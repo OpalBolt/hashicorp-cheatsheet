@@ -1,6 +1,6 @@
 # Replication
 
-Diagrams for the Replication tab. Replication is a Vault Enterprise feature. Run `python3 docs/diagrams/render.py` to put them into `index.html`.
+Diagrams for the Replication tab. Replication is a Vault Enterprise feature. Run `python3 docs/diagrams/render.py` to put them into `src/index.html`.
 
 ## 1. Two kinds of replication
 

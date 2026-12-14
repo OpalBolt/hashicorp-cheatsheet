@@ -25,7 +25,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-INDEX = ROOT / "index.html"
+INDEX = ROOT / "src" / "index.html"
 MMDC = "@mermaid-js/mermaid-cli@11"
 FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif'
 
