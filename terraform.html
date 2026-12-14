@@ -926,9 +926,170 @@ provider "aws" {
               hidden
             >
               <section class="block">
-                <h2>Resource</h2>
+                <h2>What the <code>resource</code> block is</h2>
+                <p>
+                  The <code>resource</code> block declares one piece of
+                  infrastructure for a provider to manage. Terraform creates it,
+                  updates it when its configuration changes, and destroys it
+                  when you remove the block. Terraform records the piece in
+                  state under its address.
+                </p>
+                <p>
+                  The block takes two labels. The first label is the provider's
+                  resource type, such as <code>aws_instance</code>. The second
+                  label is a name you choose for this instance of that type,
+                  such as <code>example</code>. Together they form the resource
+                  address, <code>aws_instance.example</code>. Other blocks refer
+                  to its attributes as <code>aws_instance.example.id</code>.
+                </p>
+                <p>
+                  The provider defines the block's body. Each provider publishes
+                  a schema for its resource types. The schema lists the
+                  arguments you set and the attributes the provider returns.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  The shape has two labels and a body. The body holds arguments
+                  from the provider's schema for that resource type. There is no
+                  universal list of arguments to learn. Read the provider
+                  documentation for the type you declare.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Part</th>
+                        <th>What it is</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>First label</td>
+                        <td>
+                          The resource type, such as
+                          <code>aws_instance</code>. The prefix before the
+                          underscore is the provider's local name.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Second label</td>
+                        <td>
+                          A name you choose, such as <code>example</code>. It
+                          must be unique among resources of the same type in the
+                          module.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>Body arguments</code></td>
+                        <td>
+                          Provider-specific settings for this resource type. The
+                          provider's schema documents each one.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>resource "&lt;TYPE&gt;" "&lt;NAME&gt;" {
+  # Provider arguments for this type. For aws_instance:
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t3.micro"
+
+  tags = {
+    Environment = var.environment
+  }
+}</code></pre>
+                <p>
+                  Reference the result by its address plus an attribute.
+                  <code>aws_instance.example.id</code> reads the ID the provider
+                  assigned. <code>aws_instance.example.public_ip</code>
+                  reads the address the provider assigned.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>The dividing line is ownership.</strong> Use
+                    <code>resource</code> when Terraform creates and manages the
+                    object. Use <code>data</code> when the object already exists
+                    and you only need to read it.
+                  </li>
+                  <li>
+                    <strong>When identity must persist across runs.</strong>
+                    State records the address and the provider's ID. The next
+                    run updates the same object instead of creating a new one.
+                  </li>
+                  <li>
+                    <strong>Not to look up a value.</strong> A
+                    <code>resource</code> block cannot query the outside world
+                    for an existing object. If another stack, team, or console
+                    made the object, read it with a <code>data</code> block
+                    instead.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  Declare one web server. Its tags take
+                  <code>Environment</code> from the <code>environment</code>
+                  input variable:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>resource "aws_instance" "example" {
+  ami           = "ami-0123456789abcdef0"
+  instance_type = "t3.micro"
+
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }
+}</code></pre>
+                <p>
+                  A later block that needs the server's ID reads
+                  <code>aws_instance.example.id</code>. Change
+                  <code>instance_type</code> and the next run updates this
+                  instance. Remove the block and the next run destroys it.
+                </p>
+                <div class="callout">
+                  <strong>The name is part of the address.</strong> Renaming
+                  <code>example</code> gives the resource a new address.
+                  Terraform sees a different resource. It destroys the old
+                  instance and creates a new one.
+                </div>
+                <div class="callout">
+                  <strong>Some attributes exist only after apply.</strong> The
+                  provider assigns the ID when Terraform creates the instance.
+                  At plan time the value is unknown. The plan shows
+                  <code>&lt;known after apply&gt;</code> for it.
+                </div>
+                <div class="callout">
+                  <strong>References order Terraform's work.</strong> When one
+                  resource reads another resource's attribute, Terraform creates
+                  the referenced resource first. The reference forms an implicit
+                  dependency in the graph. When ordering is needed but no
+                  attribute flows between blocks, the
+                  <code>depends_on</code> meta-argument sets it explicitly.
+                  Meta-arguments get their own page later.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/resource"
+                    rel="noopener"
+                    >The resource block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/resources"
+                    rel="noopener"
+                    >Resources</a
+                  >.
                 </p>
               </section>
             </div>
@@ -941,9 +1102,181 @@ provider "aws" {
               hidden
             >
               <section class="block">
-                <h2>Data</h2>
+                <h2>What the <code>data</code> block is</h2>
+                <p>
+                  The <code>data</code> block is a read-only query a provider
+                  runs against the world outside Terraform. It fetches data
+                  about infrastructure that already exists. It creates nothing,
+                  updates nothing, and destroys nothing. Terraform owns nothing
+                  it reads.
+                </p>
+                <p>
+                  The block takes two labels. The first label is the provider's
+                  data source type, such as <code>aws_ami</code>. The second
+                  label is a name you choose, such as <code>latest</code>. Refer
+                  to a result as <code>data.aws_ami.latest.id</code>. The
+                  <code>data.</code> prefix sets it apart from a resource.
+                </p>
+                <p>
+                  The block's arguments are query filters. They tell the
+                  provider which existing object to find. The provider returns
+                  the object's attributes for other blocks to consume.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  The shape mirrors a resource block. It has two labels and a
+                  body of query filters. The body depends on the provider's data
+                  source type.
+                </p>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Part</th>
+                        <th>What it is</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>First label</td>
+                        <td>
+                          The data source type, such as
+                          <code>aws_ami</code>. The prefix before the underscore
+                          is the provider's local name.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>Second label</td>
+                        <td>
+                          A name you choose, such as <code>latest</code>. It
+                          must be unique among data sources of the same type in
+                          the module.
+                        </td>
+                      </tr>
+                      <tr>
+                        <td><code>Body arguments</code></td>
+                        <td>
+                          Query filters that select the existing object. The
+                          provider's documentation for the type lists them.
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>data "aws_ami" "latest" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+  }
+}</code></pre>
+                <p>
+                  Read a result by its address plus an attribute.
+                  <code>data.aws_ami.latest.id</code> reads the ID of the image
+                  the query found. A resource can set
+                  <code>ami = data.aws_ami.latest.id</code>.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>The dividing line is ownership.</strong> Use
+                    <code>data</code> when the object already exists and you
+                    only need to read it. Use <code>resource</code> when
+                    Terraform should create and own it.
+                  </li>
+                  <li>
+                    <strong>When the object lives elsewhere.</strong> Another
+                    stack, another team, or the console made the network, the
+                    image, or the VPC. A <code>data</code> block names it
+                    without taking ownership of it.
+                  </li>
+                  <li>
+                    <strong>When you do not want to hardcode an ID.</strong>
+                    Query for the current image from its owner instead. The next
+                    run reads the result again and picks up a newer match.
+                  </li>
+                  <li>
+                    <strong>Not to provision anything.</strong> A
+                    <code>data</code> block cannot create or modify objects. If
+                    Terraform must make the object, declare it with a
+                    <code>resource</code> block.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  Pair a data lookup with the resource that uses it. The
+                  <code>data</code> block finds the current Amazon Linux 2 image
+                  from Amazon. The <code>resource</code> block declares an
+                  instance with that image:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>data "aws_ami" "latest" {
+  most_recent = true
+  owners      = ["amazon"]
+
+  filter {
+    name   = "name"
+    values = ["amzn2-ami-hvm-*-x86_64-gp2"]
+  }
+}
+
+resource "aws_instance" "example" {
+  ami           = data.aws_ami.latest.id
+  instance_type = "t3.micro"
+
+  tags = {
+    Environment = var.environment
+    ManagedBy   = "terraform"
+  }
+}</code></pre>
+                <p>
+                  The pairing shows the split. The <code>data</code> block reads
+                  the latest matching image. It owns nothing and creates
+                  nothing. The <code>resource</code> block sets
+                  <code>ami</code> from <code>data.aws_ami.latest.id</code>.
+                  Terraform creates the instance and owns its lifecycle.
+                </p>
+                <div class="callout">
+                  <strong>A read can wait until apply.</strong> If a query
+                  depends on a resource Terraform has not created yet, the
+                  inputs are unknown at plan time. Terraform defers the read to
+                  apply. The plan marks the result unknown until then.
+                </div>
+                <div class="callout">
+                  <strong>Data blocks create and modify nothing.</strong> The
+                  block only runs a query the provider offers. Results are
+                  attributes to read, not objects to manage.
+                </div>
+                <div class="callout">
+                  <strong>The result lands in state for audit.</strong>
+                  Terraform records the returned value in state. The record
+                  shows which image the plan selected. Terraform still owns
+                  nothing it read.
+                </div>
                 <p class="muted">
-                  Not written yet — later slices fill this in.
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/data"
+                    rel="noopener"
+                    >The data block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/data-sources"
+                    rel="noopener"
+                    >Data sources</a
+                  >.
                 </p>
               </section>
             </div>

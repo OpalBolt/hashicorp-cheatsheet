@@ -22,6 +22,18 @@ _Avoid_: Parameter (say input variable, or the variable's name)
 A name defined in a `locals` block for an expression derived inside one module, read as `local.<name>`. Not supplied by the caller, and not visible outside the module.
 _Avoid_: Temporary variable, computed variable
 
+**Resource**:
+A `resource` block: one piece of infrastructure a provider creates, updates, and destroys for this module. Terraform owns its lifecycle and records it in state under its resource address.
+_Avoid_: Object, entity
+
+**Resource address**:
+The `<type>.<name>` pair that identifies one resource, such as `aws_instance.example`. Other blocks read its attributes through the address. Renaming the `<name>` part changes the address.
+_Avoid_: Name alone, provider ID (that is an attribute the provider assigns, not the address)
+
+**Data source**:
+A `data` block: a read-only query a provider runs against existing infrastructure. It fetches attributes for other blocks to consume. Terraform creates nothing and owns nothing.
+_Avoid_: Read-only resource, lookup
+
 **Meta-argument**:
 An argument that modifies how a block behaves rather than describing the thing it declares (`count`, `for_each`, `depends_on`, `lifecycle`). Deliberately out of scope for the first page.
 _Avoid_: Modifier, wrapper
