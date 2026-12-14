@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Terraform Cheat Sheet</title>
+    <meta
+      name="description"
+      content="A learner's map of Terraform configuration blocks and how they fit together."
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="icon" href="icon/favicon.ico" sizes="48x48" />
+    <link
+      rel="icon"
+      type="image/png"
+      sizes="32x32"
+      href="icon/favicon-32x32.png"
+    />
+    <link
+      rel="apple-touch-icon"
+      sizes="180x180"
+      href="icon/favicon-180x180.png"
+    />
+  </head>
+  <body class="theme-terraform">
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="shell">
+      <aside class="rail">
+        <header class="brand">
+          <h1>Terraform Cheat Sheet</h1>
+          <p class="lead">
+            A learner's map of Terraform configuration blocks and how they fit
+            together.
+          </p>
+        </header>
+        <button
+          type="button"
+          class="search-btn"
+          id="search-open"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+K Meta+K /"
+          hidden
+        >
+          Search <kbd>Ctrl K</kbd>
+        </button>
+        <nav
+          class="tabs"
+          role="tablist"
+          aria-label="Views"
+          aria-orientation="vertical"
+        >
+          <button
+            class="tab"
+            role="tab"
+            id="tab-blocks"
+            aria-controls="view-blocks"
+            aria-selected="true"
+            tabindex="0"
+          >
+            <span class="tab-n" aria-hidden="true">1</span>Block types
+          </button>
+        </nav>
+      </aside>
+
+      <div class="stage">
+        <main id="main" tabindex="-1">
+          <!-- View 1: Block types -->
+          <section
+            class="panel"
+            role="tabpanel"
+            id="view-blocks"
+            aria-labelledby="tab-blocks"
+          >
+            <header class="view-head">
+              <h2 class="view-title">Block types</h2>
+              <p class="lede">
+                Every Terraform configuration is built from blocks. Read them in
+                order: the <code>terraform</code> block sets the rules for the
+                whole module, then each later block type adds one job.
+              </p>
+            </header>
+
+            <div class="subtabs" role="tablist" aria-label="Block pages">
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-terraform"
+                aria-controls="subview-terraform"
+                aria-selected="true"
+                tabindex="0"
+              >
+                terraform
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-provider"
+                aria-controls="subview-provider"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                provider
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-variable"
+                aria-controls="subview-variable"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                variable
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-locals"
+                aria-controls="subview-locals"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                locals
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-resource"
+                aria-controls="subview-resource"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                resource
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-data"
+                aria-controls="subview-data"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                data
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-output"
+                aria-controls="subview-output"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                output
+              </button>
+              <button
+                class="subtab"
+                role="tab"
+                id="subtab-module"
+                aria-controls="subview-module"
+                aria-selected="false"
+                tabindex="-1"
+              >
+                module
+              </button>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-terraform"
+              aria-labelledby="subtab-terraform"
+            >
+              <section class="block">
+                <h2>What the <code>terraform</code> block is</h2>
+                <p>
+                  The <code>terraform</code> block is module configuration for
+                  Terraform itself. It does not create infrastructure. It
+                  declares the settings every other block in the module relies
+                  on: which Terraform version is acceptable, which providers to
+                  install, and where the state lives.
+                </p>
+                <p>
+                  A module may contain at most one <code>terraform</code> block,
+                  and it belongs in the root module — the directory you run
+                  <code>terraform init</code> and <code>terraform apply</code>
+                  in. Its settings apply to the whole module, not to one
+                  resource.
+                </p>
+                <ul>
+                  <li>
+                    <code>required_version</code> — a version constraint on
+                    Terraform Core itself, such as <code>"~&gt; 1.17"</code>.
+                  </li>
+                  <li>
+                    <code>required_providers</code> — the providers this module
+                    needs, each with a source address and an optional version
+                    constraint.
+                  </li>
+                  <li>
+                    <code>backend "&lt;TYPE&gt;"</code> — where state is stored,
+                    for example an S3 bucket.
+                  </li>
+                  <li>
+                    <code>cloud</code> — the alternative to
+                    <code>backend</code>: run in HCP Terraform instead of
+                    storing state yourself.
+                  </li>
+                  <li>
+                    <code>provider_meta</code> — rare, provider-specific
+                    settings a provider asks modules to supply. Most modules
+                    never use it.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Syntax shape</h2>
+                <p>
+                  Every argument is optional on its own, but a root module
+                  normally sets a version, its providers and exactly one state
+                  location.
+                </p>
+                <div class="walk-head"><h3>Shape</h3></div>
+                <pre><code>terraform {
+  required_version = "~&gt; 1.17"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 5.0"
+    }
+  }
+
+  backend "s3" {
+    bucket = "example-terraform-state"
+    key    = "app/terraform.tfstate"
+    region = "us-east-1"
+  }
+
+  # Or, instead of backend:
+  # cloud {
+  #   organization = "example-org"
+  #   workspaces {
+  #     name = "example-workspace"
+  #   }
+  # }
+}</code></pre>
+                <p>
+                  In <code>required_providers</code>, the name on the left is
+                  the local name: it is the prefix of the provider's resource
+                  types (<code>aws_instance</code>) and of its
+                  <code>provider</code> blocks. The <code>source</code> is the
+                  provider's address,
+                  <code>&lt;namespace&gt;/&lt;name&gt;</code>, on the registry —
+                  <code>hashicorp/aws</code> means the AWS provider published by
+                  HashiCorp. The <code>~&gt;</code> operator is pessimistic:
+                  <code>"~&gt; 5.0"</code> accepts 5.x releases but not 6.0.
+                </p>
+              </section>
+
+              <section class="block">
+                <h2>When to use it</h2>
+                <ul>
+                  <li>
+                    <strong>In every root module.</strong> Pin
+                    <code>required_version</code> and each provider's
+                    <code>version</code> so a teammate, or CI, installs the same
+                    tooling you tested with.
+                  </li>
+                  <li>
+                    <strong>When the team shares state.</strong> Pick one state
+                    location — a <code>backend</code> you operate, or a
+                    <code>cloud</code> block for HCP Terraform — before anyone
+                    runs <code>apply</code> for real.
+                  </li>
+                  <li>
+                    <strong>Not for behaviour.</strong> The block holds no
+                    resources and no values for them. Inputs belong in
+                    <code>variable</code> blocks, computed values in
+                    <code>locals</code>, and infrastructure in
+                    <code>resource</code> blocks.
+                  </li>
+                </ul>
+              </section>
+
+              <section class="block">
+                <h2>Worked example</h2>
+                <p>
+                  A root module that versions Terraform and two providers, and
+                  keeps its state in S3:
+                </p>
+                <div class="walk-head"><h3>Example</h3></div>
+                <pre><code>terraform {
+  required_version = "~&gt; 1.17"
+
+  required_providers {
+    aws = {
+      source  = "hashicorp/aws"
+      version = "~&gt; 5.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "~&gt; 3.7"
+    }
+  }
+
+  backend "s3" {
+    bucket = "example-terraform-state"
+    key    = "app/terraform.tfstate"
+    region = "us-east-1"
+    encrypt = true
+  }
+}</code></pre>
+                <p>
+                  <code>terraform init</code> reads this block first. It checks
+                  the running Terraform against <code>required_version</code>,
+                  downloads the two providers at versions matching the
+                  constraints, and initialises the S3 backend. A later edit to
+                  the versions or the backend only takes effect after you run
+                  <code>terraform init</code>
+                  again.
+                </p>
+                <div class="callout ent">
+                  <strong>Since Terraform 0.13:</strong>
+                  <code>required_providers</code> source addresses name the
+                  exact provider to install, such as <code>hashicorp/aws</code>.
+                  Before 0.13, Terraform guessed the provider from the local
+                  name alone.
+                </div>
+                <div class="callout ent">
+                  <strong>Since Terraform 1.1:</strong> the
+                  <code>cloud</code> block links this directory to an HCP
+                  Terraform workspace, which stores state and runs Terraform for
+                  you. It is the managed alternative to a <code>backend</code>,
+                  not a generic remote backend.
+                </div>
+                <div class="callout">
+                  <strong
+                    ><code>backend</code> and <code>cloud</code> are mutually
+                    exclusive.</strong
+                  >
+                  A module picks one state location. Naming both is a
+                  configuration error.
+                </div>
+                <div class="callout">
+                  <strong
+                    >Changing the backend means re-running
+                    <code>terraform init</code>.</strong
+                  >
+                  Init applies the new backend settings and offers to copy the
+                  existing state there.
+                </div>
+                <p class="muted">
+                  Sources:
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/block/terraform"
+                    >The terraform block</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/providers/requirements"
+                    >Provider requirements</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/language/backend"
+                    >Backends</a
+                  >,
+                  <a
+                    href="https://developer.hashicorp.com/terraform/cli/cloud/settings"
+                    >HCP Terraform settings</a
+                  >.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-provider"
+              aria-labelledby="subtab-provider"
+              hidden
+            >
+              <section class="block">
+                <h2>Provider</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-variable"
+              aria-labelledby="subtab-variable"
+              hidden
+            >
+              <section class="block">
+                <h2>Variable</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-locals"
+              aria-labelledby="subtab-locals"
+              hidden
+            >
+              <section class="block">
+                <h2>Locals</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-resource"
+              aria-labelledby="subtab-resource"
+              hidden
+            >
+              <section class="block">
+                <h2>Resource</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-data"
+              aria-labelledby="subtab-data"
+              hidden
+            >
+              <section class="block">
+                <h2>Data</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-output"
+              aria-labelledby="subtab-output"
+              hidden
+            >
+              <section class="block">
+                <h2>Output</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+
+            <div
+              class="subview"
+              role="tabpanel"
+              id="subview-module"
+              aria-labelledby="subtab-module"
+              hidden
+            >
+              <section class="block">
+                <h2>Module</h2>
+                <p class="muted">
+                  Not written yet — later slices fill this in.
+                </p>
+              </section>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="palette" id="palette" aria-label="Search the cheat sheet">
+      <div class="palette-field">
+        <input
+          id="palette-input"
+          type="search"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="palette-list"
+          aria-autocomplete="list"
+          aria-label="Search views, paths, concepts, clients and commands"
+          placeholder="Search views, paths, concepts, clients, commands"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <kbd>Esc</kbd>
+      </div>
+      <ul
+        class="palette-list"
+        id="palette-list"
+        role="listbox"
+        aria-label="Results"
+      ></ul>
+      <p class="palette-hint">Arrow keys move, Enter opens.</p>
+    </dialog>
+
+    <script src="wiring.js"></script>
+    <script src="terraform.js"></script>
+  </body>
+</html>

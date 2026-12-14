@@ -69,6 +69,14 @@
   --gutter: 48px;
 }
 
+/* Terraform page: rotate the accent family from amber to Terraform purple. */
+body.theme-terraform {
+  --color-accent: oklch(82% 0.12 305);
+  --color-accent-ink: oklch(18% 0.04 300);
+  --color-accent-soft: oklch(29% 0.05 305);
+  --color-focus: oklch(82% 0.12 305);
+}
+
 /* base */
 *,
 *::before,
